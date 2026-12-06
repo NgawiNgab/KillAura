@@ -19,7 +19,7 @@ inline Fn fnAt(void *slot) {
 // for non-trivial returns; casting to a function returning the vector by
 // value reproduces the call exactly.
 using FetchActors = std::vector<void *> (*)(void *level);
-using GetComponentFn = void *(*)(const void *actor, std::uint32_t compId);
+using GetComponentFn = void *(*)(const void *actor, std::uintptr_t compId);
 using GetNameCompFn = void *(*)(const void *actor);
 using InteractionCheckFn = bool (*)(const void *actor);
 using AttackFn = void *(*)(void *gameMode, void *actor, std::uint32_t attack,
@@ -84,13 +84,16 @@ float readFloat(const void *base, std::uint64_t off) {
 }
 
 const std::string *fetchTagString(const GameApi &api, const void *actor) {
-    // FUN_001AECD0 1:1:
-    //   vec = *(vector**)(actor + 0xA00)
-    //   if (vec && vec->begin && (byte)(vec->end - vec->begin) > 0x20)
+    // sigma FUN_001AECD0 (file 0xaecd0, single engine caller 0xabfb0) 1:1:
+    //   vec = *(vector**)(actor + 0x140)          // raw word b1050008 = ADDS #0x140
+    //   if (vec && (byte)(vec->end - vec->begin) > 0x20)
     //     e = *(void**)(vec->begin + 0x20)
     //     if (e && *(char*)(e+8) == 4) return string at e + 0x10
     //   return static empty string
-    const void *vec = readPtr(actor, 0xA00);
+    // (1.26.66.1: field unchanged — the game's +0x140 accessor thunk is
+    // byte-identical; sigma never reads actor+0xA00. See
+    // research/KILLAURA_1_26_66_1_1TO1.md §4.)
+    const void *vec = readPtr(actor, OFF_ACTOR_TAG_VECTOR);
     if (vec != nullptr) {
         const std::uintptr_t begin = readUptr(vec, 0x0);
         const std::uintptr_t end = readUptr(vec, 0x8);
@@ -156,9 +159,15 @@ bool resolveGameApi(GameApi &api) {
     }
 
     // Component ID constants (sigma slots 0x457C38/40/48 — data, not code).
-    api.compIdA = 0x141D8F48u; // sigma 0x457C38 decoded value
-    api.compIdB = 0x141D8D68u; // sigma 0x457C40 decoded value
-    api.compIdC = 0x141D9E30u; // sigma 0x457C48 decoded value
+    // Sigma passes `base + RVA` of three .bss globals as the 2nd argument of
+    // the slot-0x357BA0 call (writers: `add x8, base, x8; str x8, [slot]`;
+    // engine loads the slot unmodified). The callee ignores that argument in
+    // both builds — it is a fixed AttributesComponent getter (hash
+    // 0xFD3B0613) — but we pass exactly what sigma passes. 1.26.66.1 globals:
+    // +0xB80 vs 1.26.60 (research/KILLAURA_1_26_66_1_1TO1.md §3).
+    api.compIdA = api.base + 0x141D9AC8u; // sigma 0x457C38 decoded value
+    api.compIdB = api.base + 0x141D98E8u; // sigma 0x457C40 decoded value
+    api.compIdC = api.base + 0x141DA9B0u; // sigma 0x457C48 decoded value
 
     return ok;
 }
@@ -174,6 +183,7 @@ bool buildSnapshot(const GameApi &api, const void *lp, const void *actor,
     if (pos == nullptr || aabb == nullptr) return false;
 
     out.pos = readVec3(pos);
+    out.aabbComp = const_cast<void *>(aabb); // binding writes width 0.6 here
     out.aabbWidth = readFloat(aabb, OFF_AABB_WIDTH);
     out.aabbHeight = readFloat(aabb, OFF_AABB_HEIGHT);
     out.hurtTime = readInt32(actor, OFF_ACTOR_HURT_TIME);

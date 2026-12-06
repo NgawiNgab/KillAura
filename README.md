@@ -1,6 +1,6 @@
 # ApollonKillAura
 
-Native LeviLauncher mod for **Minecraft Bedrock 1.26.60 (arm64-v8a)**: a 1:1
+Native LeviLauncher mod for **Minecraft Bedrock 1.26.66.1 (arm64-v8a)**: a 1:1
 port of the KillAura engine (sub-modules `killItems`, `antiBot`) recovered from
 `libReverseSigma.so`.
 
@@ -9,8 +9,12 @@ port of the KillAura engine (sub-modules `killItems`, `antiBot`) recovered from
 Every offset and function address in `src/kaura/re/Offsets.h` was extracted by
 emulating `libReverseSigma.so`'s obfuscated `JNI_OnLoad` decoder (self-modifying
 VM blocks) under Unicorn ARM64 and validating each decoded value against the
-real `libminecraftpe.so 1.26.60`. The full method, the 59-hook table, the
-28-entry function table and the engine spec are in
+real `libminecraftpe.so 1.26.60`. Every address was then re-resolved to
+`1.26.66.1` by byte-level matching (24/24 side-by-side identical) — the
+delta map lives in
+[`research/KILLAURA_1_26_66_1_1TO1.md`](research/KILLAURA_1_26_66_1_1TO1.md).
+The full method, the 59-hook table, the 28-entry function table and the
+engine spec are in
 [`research/KILLAURA_1_26_60_RE.md`](research/KILLAURA_1_26_60_RE.md).
 
 ## Runtime ABI
@@ -28,7 +32,8 @@ against. See `third_party/preloader/PATCH.llmod-abi.md`.
 ## Safety / fail-safes
 
 - Before any hook is installed, the resolver verifies the expected 16-byte
-  in-memory prologue of each target (captured from the real 1.26.60 library).
+  in-memory prologue of each target (captured from the real library and
+  re-verified byte-identical at 1.26.66.1).
   On mismatch (game update, wrong build) nothing is hooked and the mod logs an
   error.
 - No Dear ImGui, no JNI menu layer, and `JNI_OnLoad` is **not** exported — all
@@ -60,7 +65,7 @@ original's parser used.
 # host unit tests (ASan/UBSan) + full-source cross-check compile
 ./scripts/build_and_test.sh
 
-# native arm64-v8a .so + ApollonKillAura-1.26.60.levipack (needs an NDK)
+# native arm64-v8a .so + ApollonKillAura-1.26.66.1.levipack (needs an NDK)
 ANDROID_NDK_HOME=<ndk> ./scripts/build_and_test.sh --native
 ```
 

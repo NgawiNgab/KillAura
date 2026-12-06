@@ -96,17 +96,17 @@ fi
 
 # ---- 4. levipack packaging ----------------------------------------------------
 echo "::notice::stage: symbol audit OK; packaging"
-echo "== packaging ApollonKillAura-1.26.60.levipack =="
+echo "== packaging ApollonKillAura-1.26.66.1.levipack =="
 rm -rf build/package && mkdir -p build/package/ApollonKillAura
 cp build/native/libApollonKillAura.so build/package/ApollonKillAura/
 sed -e 's/@MOD_NAME@/Apollon KillAura/' \
     -e 's/@MOD_AUTHOR@/NgawiNgab/' \
-    -e 's/@MOD_VERSION@/1.0.1/' \
+    -e 's/@MOD_VERSION@/1.1.0/' \
     -e 's/@MOD_LIBRARY_NAME@/ApollonKillAura/' \
     -e 's/@MOD_ICON@//' \
-    -e 's/@MOD_MINECRAFT_VERSIONS@/["1.26.60"]/' \
+    -e 's/@MOD_MINECRAFT_VERSIONS@/["1.26.66.1"]/' \
     manifest.json.in > build/package/ApollonKillAura/manifest.json
-( cd build/package && zip -qr ../ApollonKillAura-1.26.60.levipack ApollonKillAura )
+( cd build/package && zip -qr ../ApollonKillAura-1.26.66.1.levipack ApollonKillAura )
 
 # ---- 5. sanity checks ----------------------------------------------------------
 echo "== ELF checks =="
@@ -147,15 +147,15 @@ echo "::notice::sha256-so: $SHA_SO"
 
 python3 - <<'EOF'
 import zipfile, json, hashlib
-z = zipfile.ZipFile("build/ApollonKillAura-1.26.60.levipack")
+z = zipfile.ZipFile("build/ApollonKillAura-1.26.66.1.levipack")
 names = z.namelist()
 assert "ApollonKillAura/libApollonKillAura.so" in names, names
 assert "ApollonKillAura/manifest.json" in names, names
 manifest = json.loads(z.read("ApollonKillAura/manifest.json"))
-assert manifest["minecraft_versions"] == ["1.26.60"], manifest
+assert manifest["minecraft_versions"] == ["1.26.66.1"], manifest
 assert manifest["entry"] == "libApollonKillAura.so", manifest
 print("levipack OK:", names, "manifest:", manifest)
-sha = hashlib.sha256(open("build/ApollonKillAura-1.26.60.levipack","rb").read()).hexdigest()
+sha = hashlib.sha256(open("build/ApollonKillAura-1.26.66.1.levipack","rb").read()).hexdigest()
 print("sha256(levipack) =", sha)
 print("::notice::levipack: " + ",".join(names)[:230])
 print("::notice::manifest: " + json.dumps(manifest)[:230])

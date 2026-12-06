@@ -1,8 +1,9 @@
 #pragma once
 
-// Thin bindings onto the decoded 1.26.60 function table (sigma fn slots
+// Thin bindings onto the decoded function table (sigma fn slots
 // 0x457B70..0x457C48, decoded by emulating JNI_OnLoad — see
-// research/KILLAURA_1_26_60_RE.md §3). Every pointer is resolved from the
+// research/KILLAURA_1_26_60_RE.md §3; re-resolved to 1.26.66.1 in
+// research/KILLAURA_1_26_66_1_1TO1.md). Every pointer is resolved from the
 // libminecraftpe.so base by exact RVA (no signatures — BedrockTools sigs are
 // proven to target a different build) and verified against expected prologue
 // bytes before use.
@@ -48,9 +49,9 @@ struct GameApi {
 
     // Component IDs decoded into sigma slots 0x457C38 / 0x457C40 / 0x457C48
     // (data constants — getComponent arguments, not code).
-    std::uint32_t compIdA{};
-    std::uint32_t compIdB{};
-    std::uint32_t compIdC{};
+    std::uintptr_t compIdA{}; // base + RVA of sigma slot value (see GameAccess.cpp)
+    std::uintptr_t compIdB{};
+    std::uintptr_t compIdC{};
 
     bool valid() const { return base != 0 && attackFn != nullptr; }
 };

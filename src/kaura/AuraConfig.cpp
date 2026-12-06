@@ -55,7 +55,15 @@ bool applyConfigKey(AuraSettings &s, const std::string &key,
         else if (key == "botList") s.botList = toList(value);
         else if (key == "killAuraShortcut") s.killAuraShortcut = value == "1" || value == "true";
         else if (key == "killItemsShortcut") s.killItemsShortcut = value == "1" || value == "true";
-        else return false;
+        else if (key == "killAuraKey") {
+            // Keybind values are decimal Android key codes; keep digits only
+            // so std::stoi in the preloader dispatcher can never throw.
+            s.killAuraKey.clear();
+            for (char c : value) {
+                if (c >= '0' && c <= '9') s.killAuraKey.push_back(c);
+            }
+            if (s.killAuraKey.empty()) s.killAuraKey = "0";
+        } else return false;
     } catch (...) {
         return false;
     }
@@ -80,6 +88,7 @@ std::string serializeConfig(const AuraSettings &s) {
     j["botList"] = s.botList;
     j["killAuraShortcut"] = s.killAuraShortcut;
     j["killItemsShortcut"] = s.killItemsShortcut;
+    j["killAuraKey"] = s.killAuraKey;
     return j.dump(2) + "\n";
 }
 
@@ -111,6 +120,10 @@ bool deserializeConfig(const std::string &text, AuraSettings &s) {
             s.killAuraShortcut = j["killAuraShortcut"].get<bool>();
         if (j.contains("killItemsShortcut"))
             s.killItemsShortcut = j["killItemsShortcut"].get<bool>();
+        if (j.contains("killAuraKey")) {
+            const auto &k = j["killAuraKey"];
+            s.killAuraKey = k.is_string() ? k.get<std::string>() : k.dump();
+        }
     } catch (...) {
         return false;
     }

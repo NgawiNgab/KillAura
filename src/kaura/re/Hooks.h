@@ -19,7 +19,7 @@ public:
     static HookManager &instance();
 
     // Resolves the game API, verifies prologues and installs both hooks.
-    // Returns false when the game does not match 1.26.60 (fail-safe: nothing
+    // Returns false when the game does not match 1.26.66.1 (fail-safe: nothing
     // is hooked).
     bool install(const AuraSettings &settings);
     void uninstall();

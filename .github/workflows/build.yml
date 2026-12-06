@@ -90,15 +90,15 @@ jobs:
 
       - name: Audit packaged arm64-v8a dynamic symbols
         run: |
-          unzip -q build/ApollonKillAura-1.26.60.levipack -d build/pkg-audit
+          unzip -q build/ApollonKillAura-1.26.66.1.levipack -d build/pkg-audit
           ./scripts/audit_preloader_symbols.sh \
               build/pkg-audit/ApollonKillAura/libApollonKillAura.so
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ApollonKillAura-1.26.60-levipack
-          path: build/ApollonKillAura-1.26.60.levipack
+          name: ApollonKillAura-1.26.66.1-levipack
+          path: build/ApollonKillAura-1.26.66.1.levipack
 
   release:
     name: Publish levipack release
@@ -111,10 +111,10 @@ jobs:
       - name: Download packaged artifact
         uses: actions/download-artifact@v4
         with:
-          name: ApollonKillAura-1.26.60-levipack
+          name: ApollonKillAura-1.26.66.1-levipack
           path: .
 
       - name: Publish release assets
         uses: softprops/action-gh-release@v2
         with:
-          files: ApollonKillAura-1.26.60.levipack
+          files: ApollonKillAura-1.26.66.1.levipack

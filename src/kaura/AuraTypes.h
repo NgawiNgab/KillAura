@@ -39,6 +39,9 @@ struct AuraSettings {
     std::vector<std::string> botList;
     bool killAuraShortcut{true};
     bool killItemsShortcut{true};
+    // Android key code as a decimal string for the always-on KillAura
+    // shortcut key ("0" = unbound) — pl::modmenu Keybind convention.
+    std::string killAuraKey{"0"};
 };
 
 } // namespace kaura

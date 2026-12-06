@@ -1,9 +1,11 @@
 #include "kaura/re/Offsets.h"
 
 // Expected in-memory prologues (first 16 bytes) captured from the real
-// libminecraftpe.so 1.26.60 (arm64-v8a). The resolver memcmp's these against
-// live memory before any hook is installed (user constraint: in-memory
-// prologue verification before hooking).
+// libminecraftpe.so (arm64-v8a). Re-extracted at the 1.26.66.1 RVAs and
+// byte-identical to the original 1.26.60 capture for all seven functions
+// (research/KILLAURA_1_26_66_1_1TO1.md §2). The resolver memcmp's these
+// against live memory before any hook is installed (user constraint:
+// in-memory prologue verification before hooking).
 
 namespace kaura::re {
 

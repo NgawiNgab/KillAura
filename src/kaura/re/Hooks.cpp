@@ -49,7 +49,7 @@ void normalTickDetour(void *lp) {
                                            : nullptr;
         bool selfAlive = false;
         {
-            const auto fn = reinterpret_cast<void *(*)(const void *, std::uint32_t)>(
+            const auto fn = reinterpret_cast<void *(*)(const void *, std::uintptr_t)>(
                 g_api.getComponentFn);
             const void *comp = fn(lp, g_api.compIdA);
             selfAlive = comp != nullptr &&
